@@ -1,0 +1,40 @@
+== 1. busy：一个 5 行的完整构建系统 ==
+c = 6
+correctBuild = True
+
+== 2. shake：第一次构建、改一个输入、再构建 ==
+第一次：c = 6
+改了 a2 之后：
+第二次：c = 42
+什么都没改，再构建一次（应当没有任何 [run]）：
+第三次：c = 42
+
+== 3a. shake（验证迹）：把输入 6 改成 40 ==
+第一次构建后 key 9 = 1
+改输入后 key 9 = 1
+什么都没改，再构建（应当没有 [run]）：
+
+== 3b. nix（深层构造迹）：同样的改动 ==
+第一次构建后 key 9 = 1
+改输入后 key 9 = 1
+
+== 4. cloudShake：构造迹充当云端缓存 ==
+第一次构建：b = 3
+从缓存构造：b = 3
+
+== 5. dumb：为什么它是错的 ==
+dumb 之后 b = 0
+dumb 之后 c = 0
+correctBuild = False
+
+== 6. excel：计算链 ==
+第一次构建后的链：["a1","a2","b","c"]
+第二次构建后的链：["a1","a2","b","c"]
+
+== 7. 迹的内部表示 ==
+shake 的 VT（验证迹）：
+VT [Trace {key = "c", depends = [("b",Hash 3)], result = Hash 6},Trace {key = "b", depends = [("a1",Hash 1),("a2",Hash 2)], result = Hash 3}]
+cloudShake 的 CT（构造迹，注意 result 字段是值而不是哈希）：
+CT [Trace {key = "b", depends = [("a1",Hash 1),("a2",Hash 2)], result = 3}]
+
+完成。
